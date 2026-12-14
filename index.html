@@ -48,29 +48,31 @@ td input{padding:9px 10px}
 #msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--tx);color:var(--bg);padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;transition:.3s;max-width:90%;text-align:center}
 #msg.show{transform:translateX(-50%);opacity:1}
 
+table{table-layout:fixed}
+th:nth-child(1){width:44px}
+th:nth-child(2){width:130px}
+th:nth-child(4){width:110px}
+th:nth-child(5){width:44px}
+.nm{text-overflow:ellipsis}
+.stat:empty{display:none}
 @media(max-width:640px){
-  body{padding:0 8px 24px}
+  body{padding:0 6px 24px}
   .hero{padding:20px 16px 46px;border-radius:0 0 18px 18px}
   .hero h1{font-size:21px}
   .hero p{font-size:13px}
-  .card{padding:14px;margin-top:-28px;border-radius:14px}
-  input,select{min-height:46px}
-  .wrap{max-height:none;overflow:visible;border:0;border-radius:0}
-  table,tbody{display:block;min-width:0;width:100%}
-  thead{display:none}
-  tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"sr del" "id qty" "nm nm";gap:8px;padding:12px;margin-bottom:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
-  td{display:block;padding:0;border:0;width:auto}
-  td.sr{grid-area:sr;text-align:left;font-size:13px;align-self:center;width:auto}
-  td.sr::before{content:"SR "}
-  td:nth-child(2){grid-area:id}
-  td:nth-child(3){grid-area:nm}
-  td:nth-child(4){grid-area:qty}
-  td:nth-child(5){grid-area:del;justify-self:end}
-  .del{width:40px;height:40px}
-  .bar{position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;background:var(--card);margin:14px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);border-radius:0 0 14px 14px}
-  .bar .btn{flex:1;padding:14px 10px}
+  .card{padding:12px;margin-top:-28px;border-radius:14px}
+  table{min-width:0}
+  th{padding:10px 4px;font-size:10px}
+  td{padding:5px 3px}
+  th:nth-child(1){width:26px}
+  th:nth-child(2){width:82px}
+  th:nth-child(4){width:66px}
+  th:nth-child(5){width:32px}
+  td.sr{width:auto;font-size:13px}
+  td input{padding:9px 6px}
+  td input.nm{font-size:13px}
+  .del{width:30px;height:30px;font-size:14px}
   .note{font-size:11px;line-height:1.5}
-  #msg{bottom:90px;font-size:14px}
 }
 </style>
 </head>
@@ -190,11 +192,11 @@ document.getElementById('add').onclick = addRow;
 
 const stat=document.getElementById('stat');
 function loadEmp(){
-  if(!SCRIPT_URL){stat.className='stat';stat.textContent='Demo mode (Sheet connect nahi hai)';return}
-  EMP={};stat.className='stat';stat.textContent='Employee list load ho rahi hai...';
+  if(!SCRIPT_URL){stat.className='stat';stat.textContent='';return}
+  EMP={};stat.className='stat';stat.textContent='';
   fetch(SCRIPT_URL).then(r=>r.text()).then(t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error('NOT_JSON')}if(d.error)throw new Error(d.error);return d}).then(d=>{
     EMP={};Object.keys(d).forEach(k=>EMP[k.trim().toUpperCase()]=d[k]);
-    stat.className='stat ok';stat.textContent='✔ '+Object.keys(EMP).length+' employees load ho gaye';
+    stat.className='stat';stat.textContent='';
     tb.querySelectorAll('.id').forEach(i=>i.dispatchEvent(new Event('input')));
   }).catch(e=>{
     console.error(e);
