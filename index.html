@@ -124,7 +124,7 @@ th:nth-child(4){width:44px}
         <option>TOOL ROOM</option>
         <option>WIRE</option>
       </select></div>
-    <div><label>Total Prod Qty</label><input type="number" id="tq" min="0" inputmode="numeric" placeholder="0" required></div>
+    <div><label>Total Prod Qty</label><input type="number" id="tq" min="0" inputmode="numeric" placeholder="0"></div>
   </div>
 
   <div id="stat" class="stat"></div>
@@ -207,7 +207,7 @@ loadEmp();
 
 document.getElementById('f').addEventListener('submit', async e=>{
   e.preventDefault();
-  const tq=document.getElementById('tq').value;
+  const tq=document.getElementById('tq').value.trim()||'0';
   const rows = [...tb.rows].map(tr=>({
     empId:tr.querySelector('.id').value.trim(),
     name:tr.querySelector('.nm').value.trim(), isNew:tr.dataset.isnew==='1'
