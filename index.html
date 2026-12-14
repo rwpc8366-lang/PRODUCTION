@@ -2,6 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Line Leader Production Form</title>
 <style>
@@ -16,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-appl
 .grid{display:grid;grid-template-columns:1fr 1.6fr;gap:14px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:6px}
-input,select{width:100%;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px;outline:none;transition:.15s}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px;outline:none;transition:.15s}
 input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
 .sec{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px}
 .sec h2{margin:0;font-size:16px}
@@ -46,6 +47,31 @@ td input{padding:9px 10px}
 .note{margin:16px 0 0;text-align:center;font-size:12px;color:var(--mut)}
 #msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--tx);color:var(--bg);padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;transition:.3s;max-width:90%;text-align:center}
 #msg.show{transform:translateX(-50%);opacity:1}
+
+@media(max-width:640px){
+  body{padding:0 8px 24px}
+  .hero{padding:20px 16px 46px;border-radius:0 0 18px 18px}
+  .hero h1{font-size:21px}
+  .hero p{font-size:13px}
+  .card{padding:14px;margin-top:-28px;border-radius:14px}
+  input,select{min-height:46px}
+  .wrap{max-height:none;overflow:visible;border:0;border-radius:0}
+  table,tbody{display:block;min-width:0;width:100%}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"sr del" "id qty" "nm nm";gap:8px;padding:12px;margin-bottom:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+  td{display:block;padding:0;border:0;width:auto}
+  td.sr{grid-area:sr;text-align:left;font-size:13px;align-self:center;width:auto}
+  td.sr::before{content:"SR "}
+  td:nth-child(2){grid-area:id}
+  td:nth-child(3){grid-area:nm}
+  td:nth-child(4){grid-area:qty}
+  td:nth-child(5){grid-area:del;justify-self:end}
+  .del{width:40px;height:40px}
+  .bar{position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;background:var(--card);margin:14px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);border-radius:0 0 14px 14px}
+  .bar .btn{flex:1;padding:14px 10px}
+  .note{font-size:11px;line-height:1.5}
+  #msg{bottom:90px;font-size:14px}
+}
 </style>
 </head>
 <body>
