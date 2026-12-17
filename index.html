@@ -72,6 +72,20 @@ th:nth-child(4){width:44px}
   .del{width:30px;height:30px;font-size:14px}
   .note{font-size:11px;line-height:1.5}
 }
+[hidden]{display:none!important}
+body:has(#login:not([hidden])){min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#4f7ccf,#7b5fc4)}
+body:has(#login:not([hidden])) .hero{display:none}
+#login{width:100%;max-width:370px;margin:0;padding:56px 32px 60px;background:#f2f2f2;color:#111;border-radius:14px;box-shadow:0 18px 45px rgba(0,0,0,.25);text-align:center}
+#login h2{margin:0 0 46px;font-size:30px}
+#login .fl{position:relative;margin-bottom:30px;text-align:left}
+#login .fl input{background:transparent;color:#111;border:0;border-bottom:2px solid #999;border-radius:0;box-shadow:none;padding:16px 40px 8px 4px}
+#login .fl input:focus{border-bottom-color:#6a5fc4}
+#login .fl label{position:absolute;left:4px;top:15px;margin:0;font-size:16px;font-weight:400;text-transform:none;letter-spacing:0;color:#888;pointer-events:none;transition:.2s}
+#login .fl input:focus+label,#login .fl input:not(:placeholder-shown)+label{top:-4px;font-size:12px;color:#6a5fc4}
+#eye{position:absolute;right:0;top:10px;width:36px;height:36px;padding:6px;border:0;background:none;color:#666;cursor:pointer}
+#eye svg{width:100%;height:100%}
+#eye.on .slash{display:none}
+#ok{width:100%;margin-top:6px;border-radius:4px;padding:14px;background:linear-gradient(90deg,#3498db,#8e44ad)}
 </style>
 </head>
 <body>
@@ -80,9 +94,21 @@ th:nth-child(4){width:44px}
   <p>Line select karein, Emp ID daalein, naam apne aap aayega.</p>
 </div>
 
-<form id="f" class="card">
+<div id="login" class="card">
+  <h2>Login</h2>
+  <div class="fl"><input id="uid" placeholder=" " autocapitalize="characters" autocomplete="username"><label for="uid">User ID</label></div>
+  <div class="fl"><input type="password" id="pass" placeholder=" " autocapitalize="off" autocomplete="current-password"><label for="pass">Password</label>
+    <button type="button" id="eye" aria-label="Password dikhayein">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+    </button></div>
+  <button type="button" class="btn main" id="ok">Login</button>
+  <div id="lstat" class="stat"></div>
+</div>
+
+<form id="f" class="card" hidden>
+  <p class="stat ok" style="margin:0 0 12px">✔ <span id="who"></span> <button type="button" id="out">Logout</button></p>
   <div class="grid">
-    <div><label>Date</label><input type="date" id="date" required></div>
+    <div><label>Date</label><input type="date" id="date" readonly tabindex="-1" style="pointer-events:none;background:var(--soft)" required></div>
     <div class="ln"><label>Line / Dep Name</label>
       <select id="line" required>
         <option value="">-- Select --</option>
@@ -146,13 +172,13 @@ th:nth-child(4){width:44px}
 <script>
 // ====== SETTINGS ======
 // Google Apps Script Web App URL yahan paste karein (baad me). Khali = demo mode.
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVQdjlLh4XYdSmjTJAOOHUx4Qnb-4Hd3kqoVljWz_fx1bNv7tuUhnZZdloWHqMkVvT/exec";
-// Demo data (jab tak Google Sheet connect nahi hai)
-let EMP = {"101":"Ramesh Kumar","102":"Suresh Yadav","103":"Anita Sharma","104":"Pooja Singh"};
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmBsSmI5GlAU_UqvJr3NMF-B6rt_Vbt7nZKC76RmEMfKfy3N3yY1UXmM-Y8v37wVME/exec";
 // ======================
 
 const tb = document.getElementById('tb'), msg = document.getElementById('msg');
-document.getElementById('date').valueAsDate = new Date();
+// Phone ki local date (form khulte waqt), badli nahi ja sakti
+function setDate(){const n=new Date();document.getElementById('date').value=new Date(n-n.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+setDate();
 
 function toast(t){msg.textContent=t;msg.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>msg.classList.remove('show'),3000)}
 function total(){document.getElementById('tot').textContent=[...tb.querySelectorAll('.id')].filter(i=>i.value.trim()).length}
@@ -164,19 +190,19 @@ function addRow(){
     <td><input class="nm" readonly tabindex="-1" placeholder="—"></td>
     <td><button type="button" class="del" title="Row hatayein">✕</button></td>`;
   const id=tr.querySelector('.id'), nm=tr.querySelector('.nm');
+  function show(name,isNew){
+    nm.readOnly=!isNew;nm.tabIndex=isNew?0:-1;nm.value=name;
+    nm.className='nm'+(isNew?' new':name?' ok':'');
+    nm.placeholder=isNew?'Naya employee – naam likhein':'—';
+    id.classList.toggle('newid',isNew);tr.dataset.isnew=isNew?'1':'';
+  }
   id.addEventListener('input',()=>{
-    const v=id.value.trim(), name=EMP[v.toUpperCase()]||'';
-    if(name){
-      nm.readOnly=true;nm.tabIndex=-1;nm.value=name;nm.className='nm ok';nm.placeholder='—';
-      id.classList.remove('bad','newid');tr.dataset.isnew='';
-    }else if(v){
-      if(tr.dataset.isnew!=='1')nm.value='';
-      nm.readOnly=false;nm.tabIndex=0;nm.className='nm new';nm.placeholder='Naya employee – naam likhein';
-      id.classList.remove('bad');id.classList.add('newid');tr.dataset.isnew='1';
-    }else{
-      nm.readOnly=true;nm.tabIndex=-1;nm.value='';nm.className='nm';nm.placeholder='—';
-      id.classList.remove('bad','newid');tr.dataset.isnew='';
-    }
+    const v=id.value.trim().toUpperCase();
+    tr.dataset.wait='';
+    if(!v)show('',false);
+    else if(Object.hasOwn(EMP,v))show(EMP[v],false);
+    else if(!loaded){show('',false);tr.dataset.wait='1'}
+    else if(tr.dataset.isnew!=='1')show('',true);
     total();
   });
   tr.querySelector('.del').onclick=()=>{
@@ -188,26 +214,56 @@ function addRow(){
 for(let i=0;i<6;i++) addRow();
 document.getElementById('add').onclick = addRow;
 
-const stat=document.getElementById('stat');
-function loadEmp(){
-  if(!SCRIPT_URL){stat.className='stat';stat.textContent='';return}
-  EMP={};stat.className='stat';stat.textContent='';
-  fetch(SCRIPT_URL).then(r=>r.text()).then(t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error('NOT_JSON')}if(d.error)throw new Error(d.error);return d}).then(d=>{
-    EMP={};Object.keys(d).forEach(k=>EMP[k.trim().toUpperCase()]=d[k]);
-    stat.className='stat';stat.textContent='';
-    tb.querySelectorAll('.id').forEach(i=>i.dispatchEvent(new Event('input')));
-  }).catch(e=>{
-    console.error(e);
-    const why=e.message==='NOT_JSON'?'Access "Anyone" nahi hai ya script me error hai':e.message==='Failed to fetch'?'Internet ya URL check karein':e.message;
-    stat.className='stat err';stat.innerHTML='❌ Employee list load nahi hui: '+why+' <button type="button" id="retry">Dobara try</button>';
-    document.getElementById('retry').onclick=loadEmp;
-  });
+const $=x=>document.getElementById(x);
+let EMP={},loaded=false;
+try{const c=localStorage.getItem('emp');if(c){EMP=JSON.parse(c);loaded=true}}catch(e){}
+function refresh(){tb.querySelectorAll('.id').forEach(i=>i.dispatchEvent(new Event('input')))}
+async function loadEmp(){
+  try{
+    EMP=(await api({action:'employees'})).list;loaded=true;
+    try{localStorage.setItem('emp',JSON.stringify(EMP))}catch(e){}
+    refresh();
+  }catch(err){if(!loaded)fail(err)}
 }
-loadEmp();
+function clearEmp(){EMP={};loaded=false;try{localStorage.removeItem('emp')}catch(e){}}
+const stat=$('stat'), lstat=$('lstat');
+let token='';
+try{token=localStorage.getItem('token')||''}catch(e){}
+function setToken(t){token=t;try{t?localStorage.setItem('token',t):localStorage.removeItem('token')}catch(e){}}
+function setName(n){try{localStorage.setItem('name',n)}catch(e){}}
+function view(name){$('login').hidden=!!name;$('f').hidden=!name;$('who').textContent=name||''}
+async function api(body){
+  const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({...body,token})});
+  const d=await r.json();
+  if(d.error==='LOGIN'){setToken('');clearEmp();view('');throw new Error('Dobara login karein')}
+  if(d.error)throw new Error(d.error);
+  return d;
+}
+function fail(err){const el=$('f').hidden?lstat:stat;el.className='stat err';el.textContent='❌ '+err.message}
+async function run(btn,fn){btn.disabled=true;lstat.textContent='';try{await fn()}catch(err){fail(err)}btn.disabled=false}
+$('ok').onclick=e=>run(e.target,async()=>{
+  const d=await api({action:'login',userId:$('uid').value.trim(),password:$('pass').value});
+  setToken(d.token);setName(d.name);$('pass').value='';view(d.name);loadEmp();
+});
+$('eye').onclick=()=>{
+  const on=$('pass').type==='password';
+  $('pass').type=on?'text':'password';
+  $('eye').classList.toggle('on',on);
+  $('eye').setAttribute('aria-label',on?'Password chhupayein':'Password dikhayein');
+};
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+$('out').onclick=async()=>{try{await api({action:'logout'})}catch(e){}setToken('');clearEmp();view('')};
+if(token){
+  let saved='';try{saved=localStorage.getItem('name')||''}catch(e){}
+  view(saved||'Login check ho raha hai…');
+  loadEmp();
+  api({action:'me'}).then(d=>{setName(d.name);view(d.name)}).catch(fail);
+}
 
 document.getElementById('f').addEventListener('submit', async e=>{
   e.preventDefault();
   const tq=document.getElementById('tq').value.trim()||'0';
+  if([...tb.rows].some(tr=>tr.dataset.wait==='1')){toast('Naam check ho raha hai. Error ho to page refresh karein');return}
   const rows = [...tb.rows].map(tr=>({
     empId:tr.querySelector('.id').value.trim(),
     name:tr.querySelector('.nm').value.trim(), isNew:tr.dataset.isnew==='1'
@@ -217,12 +273,14 @@ document.getElementById('f').addEventListener('submit', async e=>{
   const bad = rows.find(r=>r.empId && !r.name);
   if(bad){toast('SR '+bad.sr+': Naya employee hai to uska naam likhein');return}
   const data = {date:date.value, line:line.value, totalQty:tq, rows};
-  if(!SCRIPT_URL){console.log(data);toast('Demo mode: Sheet connect nahi hai');return}
+  const btn=document.querySelector('#f [type=submit]');if(btn.disabled)return;
+  btn.disabled=true;btn.textContent='Submit ho raha hai…';
   try{
-    await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(data)});
+    await api({action:'submit',...data});
     toast('Submit ho gaya ✔');
-    tb.innerHTML='';for(let i=0;i<6;i++)addRow();document.getElementById('tq').value='';total();
-  }catch(err){toast('Error: submit nahi hua')}
+    tb.innerHTML='';for(let i=0;i<6;i++)addRow();document.getElementById('tq').value='';setDate();total();
+  }catch(err){fail(err);toast('Submit confirm nahi hua, sheet check karein')}
+  btn.disabled=false;btn.textContent='Submit ✔';
 });
 </script>
 </body>
